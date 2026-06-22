@@ -8,7 +8,7 @@ import React, {
 } from 'react';
 
 const ClockTypeContext = createContext(null);
-const STORAGE_KEY = 'luxe-clock-type';
+const STORAGE_KEY = 'aura-clock-type';
 
 export const CLOCK_TYPES = [
   { id: 'digital', label: 'Digital', glyph: '88' },

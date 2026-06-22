@@ -9,7 +9,7 @@ import React, {
 } from 'react';
 
 const SoundContext = createContext(null);
-const STORAGE_KEY = 'luxe-clock-sound';
+const STORAGE_KEY = 'aura-clock-sound';
 
 export function SoundProvider({ children }) {
     const [enabled, setEnabled] = useState(() => {
