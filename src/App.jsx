@@ -114,12 +114,12 @@ function Instrument() {
         </div>
 
         {/* key={clockType} forces a remount on switch, which is what lets
-            the crossfade animation play every time instead of just once. */}
-        <div key={clockType} className="clock-theme-fade">
+            the crossfade animation play every time instead of just once.
+            ExtraMetrics is co-located inside the panel for visual unity. */}
+        <div key={clockType} className="clock-theme-fade clock-panel-outer">
           <ActiveClock />
+          <ExtraMetrics />
         </div>
-
-        <ExtraMetrics />
       </div>
     </div>
   );

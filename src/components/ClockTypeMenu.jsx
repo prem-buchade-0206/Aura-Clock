@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { CLOCK_TYPES, useClockType } from '../context/ClockTypeContext';
 import { useSound } from '../context/SoundContext';
+import ClockTypeThumbnail from './ClockTypeThumbnail';
 
 export default function ClockTypeMenu() {
   const { clockType, selectClockType } = useClockType();
@@ -104,7 +105,9 @@ export default function ClockTypeMenu() {
               onFocus={() => setActiveIndex(index)}
               onClick={() => handleSelect(type.id)}
             >
-              <span className="clock-menu__glyph">{type.glyph}</span>
+              <span className="clock-menu__thumb">
+                <ClockTypeThumbnail type={type.id} active={clockType === type.id} />
+              </span>
               <span>{type.label}</span>
               {clockType === type.id && (
                 <span className="clock-menu__check" aria-hidden="true">

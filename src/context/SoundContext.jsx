@@ -42,22 +42,50 @@ export function SoundProvider({ children }) {
         }
     }, []);
 
-    // A short, soft instrument "tick" — synthesized, no audio asset needed.
+    // A mechanical-sounding "tick" — a noise burst convolved through a
+    // sharp bandpass filter reads as a physical transient rather than a
+    // UI chime. Built entirely from the Web Audio API; no asset needed.
     const playTone = useCallback((ctx) => {
         if (!ctx) return;
         try {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.value = 1760;
             const t0 = ctx.currentTime;
+
+            // White noise source (short buffer, looped for the attack window).
+            const bufferSize = ctx.sampleRate * 0.04; // 40 ms of noise
+            const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+            const noise = ctx.createBufferSource();
+            noise.buffer = buffer;
+
+            // Bandpass — centres the click energy around 3 kHz, which is the
+            // frequency range real mechanical clock contacts produce.
+            const bandpass = ctx.createBiquadFilter();
+            bandpass.type = 'bandpass';
+            bandpass.frequency.value = 3000;
+            bandpass.Q.value = 0.6;
+
+            // High-shelf boost to sharpen the transient attack further.
+            const shelf = ctx.createBiquadFilter();
+            shelf.type = 'highshelf';
+            shelf.frequency.value = 6000;
+            shelf.gain.value = 6;
+
+            // Very fast attack, very fast decay — the whole event is ~60 ms.
+            const gain = ctx.createGain();
             gain.gain.setValueAtTime(0.0001, t0);
-            gain.gain.exponentialRampToValueAtTime(0.14, t0 + 0.004);
-            gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.09);
-            osc.connect(gain);
+            gain.gain.exponentialRampToValueAtTime(0.28, t0 + 0.003);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.06);
+
+            noise.connect(bandpass);
+            bandpass.connect(shelf);
+            shelf.connect(gain);
             gain.connect(ctx.destination);
-            osc.start(t0);
-            osc.stop(t0 + 0.1);
+
+            noise.start(t0);
+            noise.stop(t0 + 0.07);
         } catch (err) {
             // Audio isn't available in every environment — fail silently.
         }

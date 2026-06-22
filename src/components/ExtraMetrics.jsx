@@ -2,22 +2,32 @@ import React from 'react';
 import { useDateTime } from '../hooks/useDateTime';
 
 /**
- * ExtraMetrics deliberately re-renders on the same once-per-second cadence
- * as the main snapshot (it shares the hook), but since the hook only
- * commits state on second-boundaries — not on every animation frame — this
- * stays cheap, and it never re-renders on millisecond sweep ticks at all.
+ * ExtraMetrics
+ * ------------
+ * Secondary instrument readout — now rendered inside the clock panel
+ * as a second section separated by a labelled hairline rule.
+ * This gives the clock and its data strip a physical relationship
+ * (one case, two sections) rather than two floating cards.
  */
 export default function ExtraMetrics() {
   const { calendarLine, timezoneOffset, timezoneName, dayOfYear, isoWeek } =
     useDateTime();
 
   return (
-    <div className="metrics-row">
-      <Metric label="Date" value={calendarLine} />
-      <Metric label="Zone" value={timezoneOffset} sub={timezoneName} />
-      <Metric label="Day" value={String(dayOfYear).padStart(3, '0')} />
-      <Metric label="Week" value={String(isoWeek).padStart(2, '0')} />
-    </div>
+    <>
+      <div className="metrics-divider">
+        <div className="metrics-divider__line" />
+        <span className="metrics-divider__label">Instrument Data</span>
+        <div className="metrics-divider__line" />
+      </div>
+
+      <div className="metrics-row">
+        <Metric label="Date" value={calendarLine} />
+        <Metric label="Zone" value={timezoneOffset} sub={timezoneName} />
+        <Metric label="Day" value={String(dayOfYear).padStart(3, '0')} />
+        <Metric label="Week" value={String(isoWeek).padStart(2, '0')} />
+      </div>
+    </>
   );
 }
 
