@@ -8,7 +8,7 @@ import React, {
 } from 'react';
 
 const TimeFormatContext = createContext(null);
-const STORAGE_KEY = 'luxe-clock-format';
+const STORAGE_KEY = 'aura-clock-format';
 
 function getInitialFormat() {
     if (typeof window === 'undefined') return 'h12';

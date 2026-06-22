@@ -8,7 +8,7 @@ import React, {
 } from 'react';
 
 const ThemeContext = createContext(null);
-const STORAGE_KEY = 'luxe-clock-theme';
+const STORAGE_KEY = 'aura-clock-theme';
 
 function getInitialTheme() {
   if (typeof window === 'undefined') return 'dark';
