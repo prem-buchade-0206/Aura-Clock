@@ -5,17 +5,24 @@ import { useTimeFormat } from '../../context/TimeFormatContext';
 /**
  * Digit
  * -----
- * A single character cell. Memoized so React skips reconciliation entirely
- * for digits that haven't changed this tick (e.g. the hour digit during a
- * seconds-only update). Tabular-nums + fixed cell width is what keeps the
- * whole readout from "wiggling" as digit glyphs of different natural widths
- * swap in and out.
+ * A single character cell. When the character changes, the parent
+ * DigitGroup supplies a new key so React unmounts the old span and mounts
+ * a fresh one — this triggers @keyframes digit-slide-in, producing the
+ * odometer-style vertical slide on each tick.
  */
-const Digit = memo(function Digit({ char, glow = false }) {
+const Digit = memo(function Digit({ char, glow = false, glowIntensity = 1 }) {
+  // glowIntensity: 1 = normal, >1 = anticipation peak at second 59.
+  // Rather than toggling a class, we drive the text-shadow directly so
+  // the ramp is smooth across seconds 50-59 without needing a full re-CSS.
+  const style = glow && glowIntensity > 1
+    ? { '--glow-intensity': glowIntensity }
+    : undefined;
+
   return (
     <span
-      key={char}
-      className={`clock-digit ${glow ? 'clock-digit--glow' : ''}`}
+      className={`clock-digit ${glow ? 'clock-digit--glow' : ''} ${glow && glowIntensity > 1 ? 'clock-digit--anticipate' : ''
+        }`}
+      style={style}
       aria-hidden="true"
     >
       {char}
@@ -31,11 +38,16 @@ const Separator = memo(function Separator({ pulse = false }) {
   );
 });
 
-function DigitGroup({ value, glow = false }) {
+function DigitGroup({ value, glow = false, glowIntensity = 1 }) {
   return (
     <span className="clock-group">
       {value.split('').map((char, i) => (
-        <Digit key={i} char={char} glow={glow} />
+        <Digit
+          key={`${i}-${char}`}
+          char={char}
+          glow={glow}
+          glowIntensity={glowIntensity}
+        />
       ))}
     </span>
   );
@@ -47,6 +59,7 @@ export default function DigitalClock() {
     hours24Padded,
     minutes,
     seconds,
+    secondsNum,
     meridiem,
     subscribeMs,
   } = useDateTime();
@@ -54,12 +67,14 @@ export default function DigitalClock() {
 
   const hoursDisplay = is24Hour ? hours24Padded : hours12;
 
+  // Anticipation ramp: seconds 50-59 → intensity 1.0 → 2.2 linearly.
+  // Below 50 the intensity is exactly 1 so the glow is unchanged.
+  const anticipationIntensity = secondsNum >= 50
+    ? 1 + ((secondsNum - 50) / 9) * 1.2
+    : 1;
+
   const sweepRef = useRef(null);
 
-  // Millisecond-resolution sweep underline. Subscribes directly to the
-  // hook's rAF broadcast and mutates the DOM via ref — this never touches
-  // React state, so it cannot trigger a render of ClockDisplay, App, or any
-  // peripheral card. Pure CSS transform writes, 60x/sec, isolated.
   useEffect(() => {
     const unsubscribe = subscribeMs((msFraction) => {
       if (sweepRef.current) {
@@ -81,7 +96,7 @@ export default function DigitalClock() {
         <Separator />
         <DigitGroup value={minutes} />
         <Separator pulse />
-        <DigitGroup value={seconds} glow />
+        <DigitGroup value={seconds} glow glowIntensity={anticipationIntensity} />
         {!is24Hour && <span className="clock-meridiem">{meridiem}</span>}
       </div>
 
